@@ -1,45 +1,62 @@
-def plant_Carrot():
+import f1
+import f0
+def plant_Carrot(): # ニンジンを植える
 	if get_ground_type() == Grounds.Grassland:
 		till()
 	if can_harvest():
 		harvest()
 	plant(Entities.Carrot)
-	move(North)
+	f1.basic_move()
 
-def plant_Hay():
+def plant_Hay(): # 干し草を植える
 	if get_ground_type() != Grounds.Grassland:
 		till()
 	if can_harvest():
 		harvest()
 	plant(Entities.Grass)  
-	move(North)
+	f1.basic_move()
 		
-def watering(minimum_water_level):
+def watering(minimum_water_level): # 水やり
 	if get_water() < minimum_water_level:
 		use_item(Items.Water)
 
-def plant_Wood():
+def plant_Wood():# 木を植える
 	if get_ground_type() != Grounds.Grassland:
 		till()
 	if can_harvest():
 		harvest()
-	plant(Entities.Bush)
-	move(North)
+	# 偶数マスに木、奇数マスに茂みを植える
+	if get_pos_x() % 2 == 0:
+		if get_pos_y() % 2 == 0:
+			plant(Entities.Tree)
+		else:
+			plant(Entities.Bush)
+	else:
+		if get_pos_y() % 2 == 0:
+			plant(Entities.Bush)
+		else:
+			plant(Entities.Tree)
+	f1.basic_move()
+
+def fertilizing():
+	use_item(Items.Fertilizer)
+	harvest()
+
+def plant_Sunflower(): # ひまわりを植える
+	if get_ground_type() == Grounds.Grassland:
+		till()
+	if can_harvest():
+		harvest()
+	plant(Entities.Sunflower)
+	f1.basic_move()
 
 while True:
+	fertilizing()
 	watering(0.1)
-	
-	# 毎回現在のアイテム数をチェック
-	num_wood = num_items(Items.Wood)
-	num_Hay = num_items(Items.Hay)
-	
-	if num_wood < 50:
-		plant_Wood()
-	elif num_Hay < 50:
-		plant_Hay()
-	else:
-		plant_Carrot()
-		
-	
-	
+	plant_Wood()
+	plant_Carrot()
+	plant_Hay()
+	plant_Sunflower()
+
+
 
